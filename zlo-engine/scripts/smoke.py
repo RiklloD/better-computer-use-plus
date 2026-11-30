@@ -32,7 +32,11 @@ def main() -> int:
         rows.append(f"| initialize | ok | {init.get('serverInfo')} |")
         for tool, args in (("list_apps", {}), ("get_app_state", {"app": app})):
             started = time.monotonic()
-            result = engine.request("tools/call", {"name": tool, "arguments": args})
+            try:
+                result = engine.request("tools/call", {"name": tool, "arguments": args})
+            except Exception as error:  # noqa: BLE001 - reported, not fatal
+                rows.append(f"| {tool} | FAILED ({time.monotonic() - started:.0f}s) | {str(error)[:200]} |")
+                continue
             parts = result.get("content", [])
             images = [p for p in parts if p.get("type") == "image"]
             text = " ".join(p.get("text", "") for p in parts if p.get("type") == "text")

@@ -232,7 +232,7 @@ def main() -> int:
     finally:
         engine.close()
     catalog = {"instructions": init.get("instructions", ""), "tools": tools}
-    (stage / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (stage / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     server = init.get("serverInfo", {})
     print(f"  catalog: {len(tools)} tools from {server.get('name')} {server.get('version')}")
 

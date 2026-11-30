@@ -25,6 +25,7 @@ import base64
 import json
 import os
 import platform
+import queue
 import subprocess
 import sys
 import threading
@@ -78,7 +79,15 @@ class Engine:
         )
         self.next_id = 0
         self.stderr_lines: list[str] = []
+        self.lines: "queue.Queue[bytes]" = queue.Queue()
         threading.Thread(target=self._drain_stderr, daemon=True).start()
+        threading.Thread(target=self._read_stdout, daemon=True).start()
+
+    def _read_stdout(self) -> None:
+        assert self.proc.stdout is not None
+        for raw in self.proc.stdout:
+            self.lines.put(raw)
+        self.lines.put(b"")
 
     def _drain_stderr(self) -> None:
         assert self.proc.stderr is not None
@@ -100,10 +109,12 @@ class Engine:
         if params is not None:
             message["params"] = params
         self.send(message)
-        assert self.proc.stdout is not None
         deadline = time.monotonic() + self.timeout
         while time.monotonic() < deadline:
-            raw = self.proc.stdout.readline()
+            try:
+                raw = self.lines.get(timeout=max(0.1, deadline - time.monotonic()))
+            except queue.Empty:
+                break
             if not raw:
                 tail = "\n".join(self.stderr_lines[-20:])
                 raise RuntimeError(f"engine exited (code {self.proc.poll()}) during {method}\n{tail}")
@@ -148,6 +159,8 @@ class Engine:
                 self.proc.stdin.close()
             self.proc.wait(timeout=5)
         except Exception:
+            pass
+        if self.proc.poll() is None:
             self.proc.kill()
 
 

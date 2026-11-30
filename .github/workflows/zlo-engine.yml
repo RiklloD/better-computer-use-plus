@@ -44,6 +44,7 @@ jobs:
           - { platform: windows-x86_64, runner: windows-2025, smoke_app: Notepad }
           - { platform: windows-arm64, runner: windows-11-arm, smoke_app: Notepad }
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -57,8 +58,11 @@ jobs:
       - name: Desktop session packages (Linux)
         if: runner.os == 'Linux'
         run: |
+          # Skip the man-db trigger, which can take many minutes on hosted runners.
+          echo "set man-db/auto-update false" | sudo debconf-communicate >/dev/null || true
+          sudo rm -f /var/lib/man-db/auto-update
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb x11-utils at-spi2-core dbus-x11 python3-gi gir1.2-atspi-2.0 gir1.2-gtk-3.0 zenity >/dev/null
+          sudo apt-get install -y -qq --no-install-recommends xvfb x11-utils at-spi2-core dbus-x11 python3-gi gir1.2-atspi-2.0 gir1.2-gtk-3.0 zenity >/dev/null
 
       - name: Build package, catalog from the running engine (macOS)
         if: runner.os == 'macOS'
@@ -71,12 +75,14 @@ jobs:
         run: dbus-run-session -- scripts/ci/linux-session.sh python3 -I scripts/build_package.py --platform ${{ matrix.platform }} --sources sources --out dist --keep-stage
 
       - name: Smoke test (macOS, Calculator)
+        timeout-minutes: 5
         if: runner.os == 'macOS'
         continue-on-error: true
         run: |
           open -g -a Calculator; sleep 3
           python3 -I scripts/smoke.py build/${{ matrix.platform }}/package Calculator
       - name: Smoke test (Windows, Notepad)
+        timeout-minutes: 5
         if: runner.os == 'Windows'
         continue-on-error: true
         shell: pwsh
@@ -84,6 +90,7 @@ jobs:
           Start-Process notepad; Start-Sleep -Seconds 5
           python -I scripts/smoke.py build/${{ matrix.platform }}/package Notepad
       - name: Smoke test (Linux, zenity on Xvfb)
+        timeout-minutes: 5
         if: runner.os == 'Linux'
         continue-on-error: true
         run: dbus-run-session -- scripts/ci/linux-session.sh bash -c 'zenity --info --text "zlo smoke" & sleep 3; python3 -I scripts/smoke.py build/${{ matrix.platform }}/package zenity'
