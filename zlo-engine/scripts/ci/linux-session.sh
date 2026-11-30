@@ -14,4 +14,8 @@ if ! xdpyinfo >/dev/null 2>&1; then
 fi
 /usr/libexec/at-spi-bus-launcher --launch-immediately >/tmp/atspi.log 2>&1 &
 sleep 1
+# Desktop sessions switch accessibility on (screen reader or toolkit-accessibility);
+# without it GTK apps never register on the AT-SPI bus and list_apps sees nothing.
+dbus-send --session --print-reply --dest=org.a11y.Bus /org/a11y/bus \
+  org.freedesktop.DBus.Properties.Set string:org.a11y.Status string:IsEnabled variant:boolean:true >/dev/null || true
 exec "$@"

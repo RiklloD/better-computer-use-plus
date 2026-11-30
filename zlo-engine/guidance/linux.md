@@ -15,6 +15,7 @@ For a file, data or shell outcome, use your file and shell tools rather than an 
 
 ## Dialogs and limits
 - Dialogs, alerts and save prompts are top-level windows of the app; read the app again and answer them by element. On an unsaved-changes prompt, prefer the choice that keeps the user's data. Some window managers give a new dialog the keyboard; that is expected.
+- If `list_apps` shows no apps although windows are open, the desktop's accessibility switch is off. Ask the user to turn it on (GNOME: `gsettings set org.gnome.desktop.interface toolkit-accessibility true`), then restart the apps and try again.
 - An empty tree means the app doesn't expose AT-SPI (common for some Electron, Java and custom-drawn apps). Then use coordinates from the screenshot and verify each step. Hover-only controls and tooltips can't be shown in the background.
 - If a call fails with "Linux runtime failed", the computer lacks Python 3 with GObject introspection and AT-SPI (on Debian and Ubuntu: `python3-gi`, `gir1.2-atspi-2.0`, `gir1.2-gtk-3.0`, `at-spi2-core`). Tell the user rather than retrying.
 

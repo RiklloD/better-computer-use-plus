@@ -20,7 +20,7 @@ There is no `macos-x86_64` package: the patched engine is built for Apple silico
   - ZLO sets two variables per session: `OPEN_COMPUTER_USE_VISUAL_CURSOR_OBSERVATION_FILE` (the engine writes the pointer position there) and `OPEN_COMPUTER_USE_ACTION_SCREENSHOT` (`0` skips action screenshots for models that can't see them).
   - The app keeps its self-signed signature ("Hermes OCU Local Signing"; not notarized). `codesign --verify --strict` passes after the zip round trip, which the build checks.
 - **Linux and Windows:** `open-computer-use mcp`, with no extra variables. `OPEN_COMPUTER_USE_ALLOW_GLOBAL_POINTER_FALLBACKS` stays unset, so actions never move the real pointer or take focus.
-  - **Linux** needs Python 3 with GObject introspection and AT-SPI on the host (Debian and Ubuntu: `python3-gi gir1.2-atspi-2.0 gir1.2-gtk-3.0 at-spi2-core`). The engine runs an embedded AT-SPI runtime with `python3`.
+  - **Linux** needs Python 3 with GObject introspection and AT-SPI on the host (Debian and Ubuntu: `python3-gi gir1.2-atspi-2.0 gir1.2-gtk-3.0 at-spi2-core`). The engine runs an embedded AT-SPI runtime with `python3`. The desktop's accessibility must be on: if it is off, GTK and Qt apps never join the AT-SPI bus and `list_apps` sees nothing. Upstream doesn't switch it on itself. On GNOME, turn it on with `gsettings set org.gnome.desktop.interface toolkit-accessibility true`.
   - **Windows** uses UI Automation through `powershell.exe`, and needs an interactive desktop session.
 
 ## How a release is built
