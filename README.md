@@ -11,6 +11,10 @@ Hermes agent → our adapter → OpenComputerUse mcp (patched Open Computer Use,
 
 The tool adapter and Desktop viewer are the active Hermes implementation. Only installation-path handling changes for portability.
 
+## ZLO engine packages
+
+`zlo-engine/` packages this engine (and upstream's Linux and Windows builds) for ZLO's Computer Use plugin; releases `engine-v0.8.0` and later carry those zips. See [zlo-engine/README.md](zlo-engine/README.md).
+
 ## Install
 
 Requires **Hermes Desktop 0.21.6 or newer, Apple Silicon macOS, Python 3, Xcode Command Line Tools (`xcode-select --install`) and openssl**. This integration's window capture and viewer are macOS-specific even though upstream Open Computer Use has other platform builds. Verified against upstream Hermes `1fd18277267152893a8a24792b79213e7ca3f899`; internal API changes in later Hermes releases may require updates. No Hermes core patch is needed.

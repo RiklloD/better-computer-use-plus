@@ -1,0 +1,86 @@
+{
+  "engine": "open-computer-use",
+  "name": "Open Computer Use",
+  "summary": "Our patched Open Computer Use: the ChatGPT-style engine, with verified writes, pinned windows and tree diffs on the Mac.",
+  "version": "0.8.0",
+  "pointer": "To use apps on this computer, use the computer_use_* tools (Open Computer Use): start with computer_use_get_app_state; computer_use_list_apps lists the running apps. If they are not in your tool list, search your tools for \"computer use\" first.",
+  "result_dialect": "open_computer_use",
+  "sources": {
+    "fork": {
+      "repo": "RiklloD/better-computer-use-plus",
+      "tag": "engine-v0.7.0",
+      "name": "open-computer-use-engine-arm64.zip",
+      "sha256": "d2322d74910f9d26e97ab2deddbcd0df64ffdd0ba247617f7e37e17591067083",
+      "engine_version": "1.1.5 + engine/patches 0001-0004"
+    },
+    "upstream-linux-amd64": {
+      "repo": "iFurySt/open-computer-use",
+      "tag": "v1.1.6",
+      "name": "open-computer-use-cli-1.1.6-linux-amd64.tar.gz",
+      "sha256": "d37d23228d0efae27ccec1e3a8132440b4217cee9914e03cf52fe29a481ca6de",
+      "engine_version": "1.1.6"
+    },
+    "upstream-linux-arm64": {
+      "repo": "iFurySt/open-computer-use",
+      "tag": "v1.1.6",
+      "name": "open-computer-use-cli-1.1.6-linux-arm64.tar.gz",
+      "sha256": "aaef4f11b240392a0deab373816455f03c9e6467299590c6e8f9d0e87921ca4b",
+      "engine_version": "1.1.6"
+    },
+    "upstream-windows-amd64": {
+      "repo": "iFurySt/open-computer-use",
+      "tag": "v1.1.6",
+      "name": "open-computer-use-cli-1.1.6-windows-amd64.zip",
+      "sha256": "4e2af5b1711f170c03d5843cbaa045e0947fca0f0e288214adddad45ad1b7564",
+      "engine_version": "1.1.6"
+    },
+    "upstream-windows-arm64": {
+      "repo": "iFurySt/open-computer-use",
+      "tag": "v1.1.6",
+      "name": "open-computer-use-cli-1.1.6-windows-arm64.zip",
+      "sha256": "e481fa3e2b4d7115a0c6e616a22adb016859d71db797c84b57929a76daf844e6",
+      "engine_version": "1.1.6"
+    }
+  },
+  "platforms": {
+    "macos-arm64": {
+      "source": "fork",
+      "files": { "Open Computer Use (Dev).app": "ZLO Computer Use.app" },
+      "macos_app": "ZLO Computer Use.app",
+      "guidance": "guidance/macos.md",
+      "launch": {
+        "executable": "ZLO Computer Use.app/Contents/MacOS/OpenComputerUse",
+        "args": ["mcp"],
+        "env": { "OPEN_COMPUTER_USE_DISABLE_APP_AGENT_PROXY": "1", "OPEN_COMPUTER_USE_ACTION_RESULT": "diff" }
+      },
+      "session_env": {
+        "cursor_observation_file": "OPEN_COMPUTER_USE_VISUAL_CURSOR_OBSERVATION_FILE",
+        "action_screenshots": "OPEN_COMPUTER_USE_ACTION_SCREENSHOT"
+      }
+    },
+    "linux-x86_64": {
+      "source": "upstream-linux-amd64",
+      "files": { "open-computer-use": "open-computer-use" },
+      "guidance": "guidance/linux.md",
+      "launch": { "executable": "open-computer-use", "args": ["mcp"] }
+    },
+    "linux-arm64": {
+      "source": "upstream-linux-arm64",
+      "files": { "open-computer-use": "open-computer-use" },
+      "guidance": "guidance/linux.md",
+      "launch": { "executable": "open-computer-use", "args": ["mcp"] }
+    },
+    "windows-x86_64": {
+      "source": "upstream-windows-amd64",
+      "files": { "open-computer-use.exe": "open-computer-use.exe" },
+      "guidance": "guidance/windows.md",
+      "launch": { "executable": "open-computer-use.exe", "args": ["mcp"] }
+    },
+    "windows-arm64": {
+      "source": "upstream-windows-arm64",
+      "files": { "open-computer-use.exe": "open-computer-use.exe" },
+      "guidance": "guidance/windows.md",
+      "launch": { "executable": "open-computer-use.exe", "args": ["mcp"] }
+    }
+  }
+}
