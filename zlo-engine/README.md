@@ -32,6 +32,7 @@ There is no `macos-x86_64` package: the patched engine is built for Apple silico
    - The zip is deterministic. The build checks it against the contract's bounds and fields; on macOS it unpacks the zip and runs `codesign --verify --strict`.
    - `scripts/smoke.py` then reads a harmless app on the runner and reports the result in the job summary: Calculator on macOS, Notepad on Windows, a zenity dialog in Xvfb on Linux.
 3. **release:** `scripts/make_descriptor.py` writes `open-computer-use.json` (the descriptor for ZLO's `engines/`) and `SHA256SUMS`. Both go on the release with the zips and each platform's catalog.
+4. **sign and publish** (your machine): the release job creates a **draft**, which ZLO never sees. Run `zlo-engine/scripts/sign-release.sh <tag>`. It checks the descriptor against this tag and `SHA256SUMS`, signs `zlo.engine_descriptor.v1\n` + the descriptor's bytes with your Ed25519 key (`~/.config/zlo-signing/engine-release-ed25519.pem`, never on GitHub), uploads `open-computer-use.json.sig` and publishes the release as latest. ZLO offers the update in Settings → Plugins only when that signature verifies against a key in its `engines/open-computer-use.json` `signing_keys`; an unsigned release is ignored. Keep a backup of the key, and the spare (`engine-release-ed25519-spare.pem`) offline: if the main key is lost or leaks, sign with the spare and ship a ZLO that drops the old key.
 
 To build locally (Python 3.9 or later, run on the target platform):
 
