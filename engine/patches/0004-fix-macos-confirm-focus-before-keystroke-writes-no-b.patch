@@ -1,4 +1,4 @@
-From f4dc74f41ee86dfbf6836040717ebb72674de582 Mon Sep 17 00:00:00 2001
+From 6fad375d1a727ad288b4e2fd6f6e2f2b1181ef44 Mon Sep 17 00:00:00 2001
 From: Lorik Dalloshi <lorik@Loriks-MacBook-Pro.local>
 Date: Thu, 19 Nov 2026 22:23:00 +0100
 Subject: [PATCH 4/4] fix(macos): confirm focus before keystroke writes, no
@@ -16,10 +16,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 43 insertions(+), 16 deletions(-)
 
 diff --git a/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift b/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
-index e90228c..8cfe9f8 100644
+index bf7af52..c58de75 100644
 --- a/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
 +++ b/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
-@@ -1119,7 +1119,7 @@ public final class ComputerUseService {
+@@ -1171,7 +1171,7 @@ public final class ComputerUseService {
                              + "or key_method=\"sky_key\" to target the window directly."
                      )
                  }
@@ -28,7 +28,7 @@ index e90228c..8cfe9f8 100644
                  try requireUsableComputerUseSession()
                  try InputSimulation.typeText(text, pid: pid)
                  notes += textEntryReadBackNotes(typed: text, target: target, before: before)
-@@ -1145,8 +1145,12 @@ public final class ComputerUseService {
+@@ -1197,8 +1197,12 @@ public final class ComputerUseService {
          }
  
          if let target, method != .keys {
@@ -42,7 +42,7 @@ index e90228c..8cfe9f8 100644
          try requireUsableComputerUseSession()
          switch method {
          case .paste:
-@@ -1155,7 +1159,7 @@ public final class ComputerUseService {
+@@ -1207,7 +1211,7 @@ public final class ComputerUseService {
              }
              // Background apps often ignore Cmd+V (key equivalents need an active
              // menu bar); typing is the dependable fallback.
@@ -51,7 +51,7 @@ index e90228c..8cfe9f8 100644
                  classifyTextInsertion(typed: text, before: before, after: $0)
              }) {
                  notes.append("Paste was ignored by the app (common for background apps); typed the text instead.")
-@@ -1263,13 +1267,26 @@ public final class ComputerUseService {
+@@ -1315,13 +1319,26 @@ public final class ComputerUseService {
          return element
      }
  
@@ -83,7 +83,7 @@ index e90228c..8cfe9f8 100644
      }
  
      private func isInsideWebArea(_ element: AXUIElement) -> Bool {
-@@ -1408,7 +1425,12 @@ public final class ComputerUseService {
+@@ -1460,7 +1477,12 @@ public final class ComputerUseService {
  
          settleVisualCursor(at: cursorTarget)
          rememberTextTarget(element, pid: snapshot.app.pid)
@@ -97,7 +97,7 @@ index e90228c..8cfe9f8 100644
          return try actionResult(for: query, notes: notes)
      }
  
-@@ -1416,17 +1438,22 @@ public final class ComputerUseService {
+@@ -1468,17 +1490,22 @@ public final class ComputerUseService {
      /// everything, type. Typing over a selection replaces it; an empty value
      /// deletes it.
      private func replaceTextWithKeystrokes(in element: AXUIElement, with value: String, pid: pid_t, currentValue: String?) throws {

@@ -1,4 +1,4 @@
-From 05dcd26acd337de7faa246b01979ea3e29695776 Mon Sep 17 00:00:00 2001
+From 7d7c8a6fcd418b73afaa7be92f19b0933b4ae6fb Mon Sep 17 00:00:00 2001
 From: Lorik Dalloshi <lorik@Loriks-MacBook-Pro.local>
 Date: Sun, 18 Oct 2026 22:56:00 +0200
 Subject: [PATCH 2/4] fix(macos): paste fallback and sheet click guard
@@ -17,10 +17,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 23 insertions(+), 1 deletion(-)
 
 diff --git a/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift b/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
-index 821b5b6..e90228c 100644
+index d3c12e0..bf7af52 100644
 --- a/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
 +++ b/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
-@@ -846,6 +846,7 @@ public final class ComputerUseService {
+@@ -895,6 +895,7 @@ public final class ComputerUseService {
          if let elementIndex {
              let record = try lookupElement(snapshot: snapshot, index: elementIndex)
              try refuseDisabledControl(record, elementIndex: elementIndex)
@@ -28,7 +28,7 @@ index 821b5b6..e90228c 100644
              guard let windowPoint = clickPoint(for: record, snapshot: snapshot) else {
                  throw ComputerUseError.stateUnavailable("element \(elementIndex) has no clickable frame")
              }
-@@ -969,7 +970,7 @@ public final class ComputerUseService {
+@@ -1018,7 +1019,7 @@ public final class ComputerUseService {
                  throw error
              }
  
@@ -37,7 +37,7 @@ index 821b5b6..e90228c 100644
              pulseVisualCursor(at: cursorTarget, clickCount: clickCount, mouseButton: button)
          } else {
              throw ComputerUseError.invalidArguments("click requires either element_index or x/y")
-@@ -1188,6 +1189,27 @@ public final class ComputerUseService {
+@@ -1240,6 +1241,27 @@ public final class ComputerUseService {
          }
      }
  

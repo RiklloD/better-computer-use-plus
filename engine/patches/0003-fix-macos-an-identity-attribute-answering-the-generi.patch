@@ -1,4 +1,4 @@
-From 0e75c94f33354280cb0e73748784f97363f39c04 Mon Sep 17 00:00:00 2001
+From 1f38e13ae10f53e479118891471aecd4fd479f44 Mon Sep 17 00:00:00 2001
 From: Lorik Dalloshi <lorik@Loriks-MacBook-Pro.local>
 Date: Thu, 19 Nov 2026 22:14:13 +0100
 Subject: [PATCH 3/4] fix(macos): an identity attribute answering the generic

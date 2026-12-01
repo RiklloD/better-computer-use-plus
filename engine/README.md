@@ -19,9 +19,10 @@ patches (`patches/`), so exactly what differs from upstream is reviewable. `scri
 | #183's element check refuses every index action on TextEdit's text area (an identity attribute answers a generic error) | not filed | The error counts as no value, as the snapshot records it; a busy or gone element still refuses |
 | Keystroke fallbacks could type into another field when focus didn't move | not filed | Focus on the target is confirmed first, else nothing is sent |
 
-Already upstream and included by the pin (v1.1.5): `query` (#73), `select_text` (#68), selective AX/screenshot collection
+Already upstream and included by the pin (v1.1.6): `query` (#73), `select_text` (#68), selective AX/screenshot collection
 (#101), background keyboard `key_method=sky_key` (#65), window-point hit testing (#126), `type_text` replacing the
-selection (#130), exact `set_value` verification (#111), password values never read (#164).
+selection (#130), exact `set_value` verification (#111), password values never read (#164), clicks focusing text
+fields and selecting outline rows (#153), ungranted Locked Use recovery retired after a Broker restart (#199).
 
 ## Identity
 

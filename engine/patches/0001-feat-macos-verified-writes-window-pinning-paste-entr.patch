@@ -1,4 +1,4 @@
-From 0c64604056c2171d2c70ad9f8d9928cf4e61d1b9 Mon Sep 17 00:00:00 2001
+From 23f4a7760184d3170315827fc60a69ffd9cd28d4 Mon Sep 17 00:00:00 2001
 From: Lorik Dalloshi <lorik@Loriks-MacBook-Pro.local>
 Date: Sun, 18 Oct 2026 22:45:11 +0200
 Subject: [PATCH 1/4] feat(macos): verified writes, window pinning, paste entry
@@ -45,7 +45,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 packages/OpenComputerUseKit/Tests/OpenComputerUseKitTests/WriteVerificationTests.swift
 
 diff --git a/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/AccessibilitySnapshot.swift b/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/AccessibilitySnapshot.swift
-index ce95f5d..12a510f 100644
+index 1e3be1d..fa51c29 100644
 --- a/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/AccessibilitySnapshot.swift
 +++ b/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/AccessibilitySnapshot.swift
 @@ -153,31 +153,49 @@ public struct AppSnapshot {
@@ -227,10 +227,10 @@ index ce95f5d..12a510f 100644
  }
  
 diff --git a/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift b/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
-index 577b66f..821b5b6 100644
+index e25aff9..d3c12e0 100644
 --- a/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
 +++ b/packages/OpenComputerUseKit/Sources/OpenComputerUseKit/ComputerUseService.swift
-@@ -671,6 +671,13 @@ public final class ComputerUseService {
+@@ -718,6 +718,13 @@ public final class ComputerUseService {
  
      public func clearQueryIndexes() { targetedElements.clear() }
  
@@ -244,7 +244,7 @@ index 577b66f..821b5b6 100644
      public init() {}
  
      /// An action's result reads the window back, so the app gets a beat to redraw
-@@ -685,12 +692,45 @@ public final class ComputerUseService {
+@@ -732,12 +739,45 @@ public final class ComputerUseService {
  
      /// The result an action returns: the after-action snapshot, or a short status
      /// when read-back is off.
@@ -293,7 +293,7 @@ index 577b66f..821b5b6 100644
      }
  
      public func listApps() -> ToolCallResult {
-@@ -706,10 +746,13 @@ public final class ComputerUseService {
+@@ -753,10 +793,13 @@ public final class ComputerUseService {
          textLimit: SnapshotTextLimit = .defaults,
          treeLimits: AccessibilityTreeLimits = .defaults,
          windowPlacement: WindowPlacement = .keep,
@@ -308,7 +308,7 @@ index 577b66f..821b5b6 100644
          guard windowPlacement != .keep else {
              return snapshotResult(for: try refreshSnapshot(for: query, textLimit: textLimit, treeLimits: treeLimits, observation: observation), style: .fullState)
          }
-@@ -864,6 +907,7 @@ public final class ComputerUseService {
+@@ -913,6 +956,7 @@ public final class ComputerUseService {
                  throw error
              }
  
@@ -316,7 +316,7 @@ index 577b66f..821b5b6 100644
              pulseVisualCursor(at: cursorTarget, clickCount: clickCount, mouseButton: button)
          } else if let x, let y {
              let screenshotPoint = CGPoint(x: x, y: y)
-@@ -925,6 +969,7 @@ public final class ComputerUseService {
+@@ -974,6 +1018,7 @@ public final class ComputerUseService {
                  throw error
              }
  
@@ -324,7 +324,7 @@ index 577b66f..821b5b6 100644
              pulseVisualCursor(at: cursorTarget, clickCount: clickCount, mouseButton: button)
          } else {
              throw ComputerUseError.invalidArguments("click requires either element_index or x/y")
-@@ -1033,10 +1078,18 @@ public final class ComputerUseService {
+@@ -1085,10 +1130,18 @@ public final class ComputerUseService {
          )
      }
  
@@ -344,7 +344,7 @@ index 577b66f..821b5b6 100644
              try FixtureBridge.post(FixtureCommand(kind: "type_text", identifier: "fixture-input", value: text))
              Thread.sleep(forTimeInterval: 0.15)
              return try actionResult(for: query)
-@@ -1044,32 +1097,176 @@ public final class ComputerUseService {
+@@ -1096,32 +1149,176 @@ public final class ComputerUseService {
  
          if text.isEmpty { return try actionResult(for: query) }
  
@@ -538,7 +538,7 @@ index 577b66f..821b5b6 100644
      }
  
      private static func focusedElement(pid: pid_t) -> AXUIElement? {
-@@ -1090,17 +1287,8 @@ public final class ComputerUseService {
+@@ -1142,17 +1339,8 @@ public final class ComputerUseService {
              return try actionResult(for: query)
          }
  
@@ -558,7 +558,7 @@ index 577b66f..821b5b6 100644
      }
  
      private func requireAutoKeyMethodForFixture(_ keyMethod: KeyMethod) throws {
-@@ -1149,17 +1337,42 @@ public final class ComputerUseService {
+@@ -1201,17 +1389,42 @@ public final class ComputerUseService {
          let cursorTarget = visualCursorTarget(for: record, snapshot: snapshot)
          moveVisualCursor(to: cursorTarget)
  
@@ -605,7 +605,7 @@ index 577b66f..821b5b6 100644
                  try verifySetValueReadBack(requested: value, elementIndex: elementIndex, read: {
                      // Direct AX reads: never verify against a cached snapshot value.
                      var actual: CFTypeRef?
-@@ -1172,7 +1385,29 @@ public final class ComputerUseService {
+@@ -1224,7 +1437,29 @@ public final class ComputerUseService {
          }
  
          settleVisualCursor(at: cursorTarget)
@@ -636,7 +636,7 @@ index 577b66f..821b5b6 100644
      }
  
      public func selectText(
-@@ -1374,18 +1609,48 @@ public final class ComputerUseService {
+@@ -1426,18 +1661,48 @@ public final class ComputerUseService {
          observation: SnapshotObservationOptions = .defaults
      ) throws -> AppSnapshot {
          let app = try AppDiscovery.resolve(query)

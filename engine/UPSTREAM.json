@@ -1,5 +1,5 @@
 {
   "repository": "https://github.com/iFurySt/open-computer-use.git",
-  "commit": "6a49b447105eeca3f2300eeb07cb9a3353f03c21",
-  "note": "upstream main at v1.1.5; engine/patches apply on top with git am"
+  "commit": "e6eafda7804b25026f52e0a3d4e15302878e986b",
+  "note": "upstream main at v1.1.6; engine/patches apply on top with git am"
 }
